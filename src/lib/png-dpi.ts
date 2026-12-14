@@ -132,6 +132,19 @@ export async function renderPngAtSize(
   transparentBackground: boolean,
 ): Promise<Uint8Array> {
   validatePngDimensions(width, height)
+  // Most print exports already have the exact requested dimensions. Reuse
+  // those PNG bytes directly so large A3/4K jobs do not allocate a second
+  // full-size canvas just to add the pHYs metadata.
+  try {
+    const sourceResponse = await fetch(dataUrl)
+    if (sourceResponse.ok) {
+      const sourceBytes = new Uint8Array(await sourceResponse.arrayBuffer())
+      const sourceSize = getPngDimensions(sourceBytes)
+      if (sourceSize.width === width && sourceSize.height === height) return sourceBytes
+    }
+  } catch {
+    // The Image/canvas fallback below handles browsers that cannot fetch data URLs.
+  }
   const image = await imageFromDataUrl(dataUrl)
   const canvas = document.createElement('canvas')
   canvas.width = width
