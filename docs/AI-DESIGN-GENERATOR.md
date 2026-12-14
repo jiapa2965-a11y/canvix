@@ -24,7 +24,7 @@ The generated titles, body copy, shapes and color blocks remain editable in the 
 
 ## Chinese and CJK typography
 
-The font catalog includes Noto Sans SC, Noto Serif SC, LXGW WenKai and ZCOOL display families. The deterministic compiler selects Noto Sans SC / Noto Serif SC for Chinese copy, and the AI plan normalizer replaces Latin-only font choices when a text node contains CJK characters. Layout width estimation and SVG export wrapping account for full-width glyphs and space-free Chinese sentences.
+The font catalog includes Noto Sans SC, Noto Serif SC, LXGW WenKai and ZCOOL display families. The deterministic compiler selects Noto Sans SC / Noto Serif SC for Chinese copy, and the AI plan normalizer replaces Latin-only font choices when a text node contains Chinese characters. Layout width estimation and SVG export wrapping account for full-width glyphs and space-free Chinese sentences.
 
 For vector print output, use Noto Sans SC or Noto Serif SC and export through SVG Convert text to outlines or PDF. Google Fonts must be reachable for on-demand font loading and TrueType subset retrieval. PNG print-size export writes the selected DPI into the PNG pHYs metadata; select the pixel dimensions needed for the actual print size.
 
@@ -34,4 +34,4 @@ For vector print output, use Noto Sans SC or Noto Serif SC and export through SV
 - Required colors must appear in the generated page.
 - Text that cannot fit is reported as a failure. The engine does not silently truncate required copy.
 - Visual critique is optional and is reported honestly when unavailable.
-- CJK glyph outlining requires a supported TrueType font with the requested glyphs. Unsupported CFF/WOFF/color-emoji fonts fail closed.
+- Chinese glyph outlining requires a supported TrueType font with the requested glyphs. Unsupported CFF/WOFF/color-emoji fonts fail closed.
