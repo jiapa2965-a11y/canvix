@@ -2,13 +2,22 @@ import { describe, expect, it } from 'vitest'
 import { cmToPixels, fitScale, mmToPixels, validatePngDimensions } from './export-size'
 import { getPngDimensions, injectPngDpi } from './png-dpi'
 
+function crc32(bytes: Uint8Array): number {
+  let crc = 0xffffffff
+  for (const byte of bytes) {
+    crc ^= byte
+    for (let bit = 0; bit < 8; bit++) crc = (crc & 1) ? (0xedb88320 ^ (crc >>> 1)) : (crc >>> 1)
+  }
+  return (crc ^ 0xffffffff) >>> 0
+}
+
 function chunk(type: string, data: Uint8Array): Uint8Array {
   const out = new Uint8Array(12 + data.length)
   const view = new DataView(out.buffer)
   view.setUint32(0, data.length)
   out.set(new TextEncoder().encode(type), 4)
   out.set(data, 8)
-  // A CRC is not needed by this structural parser test fixture.
+  view.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)))
   return out
 }
 
@@ -56,6 +65,9 @@ describe('PNG DPI metadata', () => {
     expect(view.getUint32(0)).toBe(11_811)
     expect(view.getUint32(4)).toBe(11_811)
     expect(view.getUint8(8)).toBe(1)
+    const crcOffset = at + 4 + 9
+    const expectedCrc = crc32(output.subarray(at, crcOffset))
+    expect(new DataView(output.buffer, output.byteOffset + crcOffset, 4).getUint32(0)).toBe(expectedCrc)
   })
 
   it('replaces existing pHYs metadata instead of duplicating it', () => {
