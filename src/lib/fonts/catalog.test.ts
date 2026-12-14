@@ -48,6 +48,13 @@ describe('font catalog (v0.17 Wave 2)', () => {
     }
   })
 
+  it('includes Chinese poster font families', () => {
+    const byFamily = new Map(FONTS.map((f) => [f.family, f]))
+    expect(byFamily.get('Noto Sans SC')?.category).toBe('sans')
+    expect(byFamily.get('Noto Serif SC')?.category).toBe('serif')
+    expect(byFamily.get('Noto Sans SC')?.weights).toContain('900')
+  })
+
   it('defaults used by docs & templates resolve to real catalog entries', () => {
     const families = new Set(FONTS.map((f) => f.family))
     for (const must of ['Inter', 'Poppins', 'Montserrat', 'Space Grotesk', 'Oswald', 'Playfair Display', 'Roboto Slab', 'Caveat', 'Abril Fatface', 'Anton']) {
