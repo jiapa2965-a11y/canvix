@@ -294,7 +294,7 @@ export async function outlineSvgText(svg: string): Promise<{ svg: string; conver
           path.setAttribute('d', pathData)
           path.setAttribute(
             'transform',
-            `translate(${position.x.toFixed(3)} ${position.y.toFixed(3)}) rotate(${rotation.toFixed(3)}) scale(${scale.toFixed(7)} ${(-scale).toFixed(7)})`,
+            `translate(${position.x.toFixed(3)} ${position.y.toFixed(3)}) rotate(${rotation.toFixed(3)}) scale(${scale.toFixed(7)} ${scale.toFixed(7)})`,
           )
           setPathStyle(path, style)
           group.appendChild(path)
