@@ -21,7 +21,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { FONTS } from '@/lib/editor-utils'
-import { containsCjkText, supportsCjkFontFamily } from '@/lib/fonts/script'
+import { containsChineseText, supportsChineseFontFamily } from '@/lib/fonts/script'
 import {
   createTextElement,
   createShapeElement,
@@ -140,8 +140,8 @@ function normalizeElement(raw: unknown, width: number, height: number, index: nu
     spec.text = asString(el.text, 'Text').slice(0, 400)
     spec.fontSize = clamp(asNumber(el.fontSize, 40), 10, 280)
     const requestedFont = knownFont(el.fontFamily)
-    const cjkCopy = containsCjkText(spec.text ?? '')
-    spec.fontFamily = requestedFont && (!cjkCopy || supportsCjkFontFamily(requestedFont))
+    const cjkCopy = containsChineseText(spec.text ?? '')
+    spec.fontFamily = requestedFont && (!cjkCopy || supportsChineseFontFamily(requestedFont))
       ? requestedFont
       : cjkCopy ? 'Noto Sans SC' : 'Poppins'
     spec.bold = asBool(el.bold, false)
