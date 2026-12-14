@@ -89,7 +89,9 @@ export function DesignAgentDialog({
 
   const finalPrompt = useMemo(() => {
     const trimmed = prompt.trim()
-    if (!trimmed || /\d{3,5}\s*[x×]\s*\d{3,5}/i.test(trimmed)) return trimmed
+    const hasPixelDimensions = /\d{3,5}\s*[x×]\s*\d{3,5}/i.test(trimmed)
+    const hasNamedSize = /\bA[34]\b|\b16\s*:\s*9\b|\b1\s*:\s*1\b|竖版|竖向|竖屏|竖幅|横版|横向|宽屏|正方形|方形/i.test(trimmed)
+    if (!trimmed || hasPixelDimensions || hasNamedSize) return trimmed
     return trimmed + '\n画布尺寸：' + targetWidth + '×' + targetHeight + ' px。请严格按照该尺寸生成。'
   }, [prompt, targetWidth, targetHeight])
 
@@ -285,7 +287,7 @@ export function DesignAgentDialog({
                   </div>
                 ) : null}
                 <p className="mt-1.5 text-[11px] text-white/40">
-                  提示词中明确写出的尺寸优先。应用时如尺寸变化，会同步调整当前设计的画布尺寸。
+                  提示词中明确写出的像素尺寸、纸张规格或横竖版优先。应用时如尺寸变化，会同步调整当前设计的画布尺寸。
                 </p>
               </div>
 
