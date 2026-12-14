@@ -106,10 +106,10 @@ const FORMAT_HINTS: [RegExp, string][] = [
   [/\bA3\b[^.。;；]*(?:横版|横向|landscape)|(?:横版|横向|landscape)[^.。;；]*\bA3\b/i, 'a3-landscape'],
   [/\bA4\b|A4纸/i, 'a4'],
   [/\bA3\b|A3纸/i, 'a3'],
-  [/\b(?:16\s*:\s*9|16比9|宽屏|横版|横向)\b/i, 'presentation'],
+  [/(?:\b16\s*:\s*9\b|16比9|宽屏|横版|横向)/i, 'presentation'],
   // order matters: story/reel before generic social formats
   [/\b(?:instagram\s*)?(?:story|reel)\b|竖版|竖向|竖屏|竖幅/i, 'story'],
-  [/\b(?:1\s*:\s*1|方形|正方形)\b/i, 'instagram-square'],
+  [/(?:\b1\s*:\s*1\b|方形|正方形)/i, 'instagram-square'],
   [/\byoutube\b.*\bthumbnail\b|\bthumbnail\b|视频封面/i, 'youtube-thumbnail'],
   [/\bposter\b|海报|宣传海报/i, 'poster'],
   [/\bflyer\b|宣传单|折页/i, 'flyer'],
