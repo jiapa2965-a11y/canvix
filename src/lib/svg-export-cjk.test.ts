@@ -27,7 +27,9 @@ describe('SVG export of Chinese text', () => {
     const tspans = svg.match(/<tspan /g) ?? []
     expect(tspans.length).toBeGreaterThan(1)
     expect(svg).toContain('font-family="Noto Sans SC"')
-    expect(svg).toContain('上海')
-    expect(svg).toContain('校园')
+    const textContent = [...svg.matchAll(/<tspan[^>]*>(.*?)<\/tspan>/gs)]
+      .map((match) => match[1])
+      .join('')
+    expect(textContent).toBe('上海健康医学院校园文化活动')
   })
 })
