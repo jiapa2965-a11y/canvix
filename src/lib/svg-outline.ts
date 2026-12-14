@@ -131,6 +131,12 @@ async function fetchOutlineFont(
   }
 }
 
+function normalizePaint(value: string): string {
+  if (!value.startsWith('url(')) return value
+  const fragment = value.match(/#([^)'"]+)/)
+  return fragment ? `url(#${fragment[1]})` : value
+}
+
 function setPathStyle(path: SVGPathElement, style: CSSStyleDeclaration): void {
   const properties = [
     'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width',
@@ -139,7 +145,9 @@ function setPathStyle(path: SVGPathElement, style: CSSStyleDeclaration): void {
   ]
   for (const name of properties) {
     const value = style.getPropertyValue(name)
-    if (value && value !== 'none' && value !== 'normal') path.setAttribute(name, value)
+    if (value && value !== 'normal') {
+      path.setAttribute(name, name === 'fill' || name === 'stroke' ? normalizePaint(value) : value)
+    }
   }
 }
 
