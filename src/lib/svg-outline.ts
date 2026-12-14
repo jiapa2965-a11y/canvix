@@ -61,12 +61,15 @@ function collectTextRuns(textElement: SVGTextElement): TextRun[] {
         const parent = child.parentElement ?? textElement
         const style = styleFor(parent)
         const weightValue = Number.parseInt(style.fontWeight, 10)
+        const weight = Number.isFinite(weightValue)
+          ? Math.max(400, Math.min(900, Math.round(weightValue / 100) * 100))
+          : style.fontWeight === 'bold' ? 700 : 400
         runs.push({
           node: child as Text,
           parent,
           text,
           family: firstFamily(style.fontFamily),
-          weight: Number.isFinite(weightValue) && weightValue >= 600 ? 700 : 400,
+          weight,
           italic: style.fontStyle === 'italic' || style.fontStyle === 'oblique',
           alias: '',
         })
