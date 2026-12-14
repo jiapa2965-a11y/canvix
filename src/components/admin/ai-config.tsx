@@ -99,6 +99,7 @@ const FEATURE_INFO: { key: string; label: string; hint: string }[] = [
   { key: 'soundSearch', label: 'Sound search', hint: 'Stock sound search in the Audio panel — Freesound key (CC0 by default), not an AI provider' },
   // v0.19 (Wave 4 — AI Power-Up):
   { key: 'agenticPlanning', label: 'AI design plan', hint: 'Describe → review the plan → apply editable pages' },
+  { key: 'designAgent', label: 'AI design generator', hint: 'One prompt → structured layout → checks and bounded self-correction' },
   { key: 'notesGeneration', label: 'Speaker notes', hint: 'AI drafts presenter notes (reviewed before saving)' },
   { key: 'themeGeneration', label: 'AI theme', hint: 'Palette + font pairing applied design-wide' },
   { key: 'altText', label: 'Alt text', hint: 'AI alt-text suggestions for images (vision slot)' },
