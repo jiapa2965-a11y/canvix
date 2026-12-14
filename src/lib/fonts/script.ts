@@ -9,7 +9,7 @@
 
 const CHINESE_TEXT_RE = /[\u3000-\u303F\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF01-\uFF60\uFFE0-\uFFE6\u{20000}-\u{3FFFD}]/u
 
-const Chinese_FONT_FAMILIES = new Set([
+const CHINESE_FONT_FAMILIES = new Set([
   'Noto Sans SC',
   'Noto Serif SC',
   'LXGW WenKai',
