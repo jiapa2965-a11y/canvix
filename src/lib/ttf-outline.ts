@@ -220,11 +220,20 @@ function n(value: number): string {
   return Number(value.toFixed(3)).toString()
 }
 
+const glyphPathCache = new WeakMap<ParsedTtf, Map<number, string>>()
+
 /** Convert one glyph's quadratic contours to SVG path data. */
 export function glyphToSvgPath(font: ParsedTtf, glyphId: number): string {
   if (!Number.isInteger(glyphId) || glyphId < 0 || glyphId >= font.numGlyphs) {
     throw new Error('Invalid TrueType glyph id.')
   }
+  let cache = glyphPathCache.get(font)
+  if (!cache) {
+    cache = new Map<number, string>()
+    glyphPathCache.set(font, cache)
+  }
+  const cached = cache.get(glyphId)
+  if (cached !== undefined) return cached
   const contours = parseGlyphContours(font, glyphId, new Set(), 0)
   const commands: string[] = []
 
@@ -270,7 +279,9 @@ export function glyphToSvgPath(font: ParsedTtf, glyphId: number): string {
     }
     commands.push('Z')
   }
-  return commands.join(' ')
+  const result = commands.join(' ')
+  cache.set(glyphId, result)
+  return result
 }
 
 export function glyphPathForText(font: ParsedTtf, character: string): string {
