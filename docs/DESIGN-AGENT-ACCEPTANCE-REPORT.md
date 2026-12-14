@@ -135,8 +135,8 @@ run report (stages, model calls, revisions, visual passes, VLM findings), and th
 benchmark report.
 
 
-## Follow-up integration: browser UI and CJK support
+## Follow-up integration: browser UI and Chinese typography support
 
 The original report records the pipeline acceptance state on 24 November 2026. The follow-up branch feat/ai-design-generator-cjk now adds the editor-facing AI Design dialog, a top-bar and File-menu entry, an administrator feature switch, prompt-based page-size selection, an SVG preview, a check report and apply-as-replace / apply-as-new-page actions.
 
-The same follow-up closes the Chinese typography gap identified by the Latin-focused benchmark: the compiler selects CJK-capable catalog fonts for CJK copy, the general AI plan normalizer rejects Latin-only font choices for CJK text, and the deterministic layout and SVG serializer measure and wrap full-width glyphs. New unit tests cover font selection, CJK width estimation, Chinese wrapping and SVG output. See docs/AI-DESIGN-GENERATOR.md and docs/PRINT-EXPORT.md for deployment and export guidance.
+The same follow-up closes the Chinese typography gap identified by the Latin-focused benchmark: the compiler selects CJK-capable catalog fonts for CJK copy, the general AI plan normalizer rejects Latin-only font choices for Chinese text, and the deterministic layout and SVG serializer measure and wrap full-width glyphs. New unit tests cover font selection, CJK width estimation, Chinese wrapping and SVG output. See docs/AI-DESIGN-GENERATOR.md and docs/PRINT-EXPORT.md for deployment and export guidance.
