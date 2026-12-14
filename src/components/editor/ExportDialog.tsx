@@ -416,11 +416,18 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         if (indices.length > 1) await new Promise((r) => setTimeout(r, 380))
       }
       if (savedPage !== useEditorStore.getState().currentPage) setCurrentPage(savedPage)
-      toast({ title: `Downloaded ${pageCount} ${pageCount > 1 ? 'files' : 'file'}` })
+      toast({
+        title: format === 'png' ? 'PNG downloaded' : `Downloaded ${pageCount} ${pageCount > 1 ? 'files' : 'file'}`,
+        description: format === 'png' ? `${pngTargetWidth.toLocaleString()} × ${pngTargetHeight.toLocaleString()} px · ${pngDpi} DPI metadata` : undefined,
+      })
       onOpenChange(false)
     } catch (err) {
       console.error('Export failed', err)
-      toast({ title: 'Export failed', variant: 'destructive' })
+      toast({
+        title: 'Export failed',
+        description: err instanceof Error ? err.message : String(err),
+        variant: 'destructive',
+      })
     } finally {
       setBusy(false)
     }
