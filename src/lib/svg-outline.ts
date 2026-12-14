@@ -100,7 +100,13 @@ async function fetchOutlineFont(
       italic: italic ? '1' : '0',
       text,
     })
-    const lookup = await fetch(`/api/fonts/ttf?${params.toString()}`, { cache: 'force-cache' })
+    let lookup = await fetch(`/api/fonts/ttf?${params.toString()}`, { cache: 'force-cache' })
+    // Some families (including many CJK families) have no native italic
+    // face. Fall back to regular TTF and synthesize the slant in SVG paths.
+    if (!lookup.ok && italic) {
+      params.set('italic', '0')
+      lookup = await fetch(`/api/fonts/ttf?${params.toString()}`, { cache: 'force-cache' })
+    }
     if (!lookup.ok) throw new Error(`Could not find a TrueType font for “${family}” (HTTP ${lookup.status}). Register a full-coverage local TTF font or choose another font.`)
     const data = (await lookup.json()) as { url?: string; italic?: boolean }
     if (
