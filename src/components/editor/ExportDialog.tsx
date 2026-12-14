@@ -5,6 +5,9 @@ import { Download, Loader2, FileImage, FileType2, FileCode2, Film, ImagePlay, Pr
 import { useEditorStore } from '@/store/editor-store'
 import { captureStage, canvasBridge } from './canvas/canvas-bridge'
 import { exportDesignToSVGs, downloadSVG } from '@/lib/svg-export'
+import { exportDesignToOutlinedSVGs } from '@/lib/svg-outline'
+import { fitScale, mmToPixels, validatePngDimensions } from '@/lib/export-size'
+import { injectPngDpi, renderPngAtSize } from '@/lib/png-dpi'
 import { collectPluginElements, primePluginRenders } from '@/lib/plugins/renderer-cache'
 import {
   chooseVideoExportEngine,
@@ -55,6 +58,12 @@ function triggerDownload(url: string, filename: string) {
   a.remove()
 }
 
+function triggerDownloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob)
+  triggerDownload(url, filename)
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000)
+}
+
 const SCALES = [
   { id: 1, label: '1×', hint: 'Standard' },
   { id: 2, label: '2×', hint: 'High-res' },
@@ -98,6 +107,13 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   const [format, setFormat] = useState<FormatId>('png')
   const [scale, setScale] = useState(2)
   const [allPages, setAllPages] = useState(false)
+  const [pngSizeMode, setPngSizeMode] = useState<'scale' | 'pixels' | 'print'>('scale')
+  const [customPngWidth, setCustomPngWidth] = useState('3840')
+  const [customPngHeight, setCustomPngHeight] = useState('2160')
+  const [printWidthMm, setPrintWidthMm] = useState('210')
+  const [printHeightMm, setPrintHeightMm] = useState('297')
+  const [pngDpi, setPngDpi] = useState(300)
+  const [svgTextMode, setSvgTextMode] = useState<'editable' | 'outline'>('editable')
   // issue #145: transparent page background (PNG/WebP only) and the
   // quality preset for the lossy encoders (JPG/WebP) — default High
   // keeps today's exact bytes for users who never touch the controls
@@ -172,6 +188,29 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   // issue #145: the format's option set — one table drives both the
   // UI below and the run() capture path (no scattered format checks)
   const supports = formatSupports(format)
+  const designWidth = canvasBridge.pageWidth || 1080
+  const designHeight = canvasBridge.pageHeight || 1080
+  let pngTargetWidth = Math.max(1, Math.round(designWidth * scale))
+  let pngTargetHeight = Math.max(1, Math.round(designHeight * scale))
+  let pngSizeError: string | null = null
+  if (format === 'png' && pngSizeMode === 'pixels') {
+    pngTargetWidth = Math.round(Number(customPngWidth))
+    pngTargetHeight = Math.round(Number(customPngHeight))
+  } else if (format === 'png' && pngSizeMode === 'print') {
+    try {
+      pngTargetWidth = mmToPixels(Number(printWidthMm), pngDpi)
+      pngTargetHeight = mmToPixels(Number(printHeightMm), pngDpi)
+    } catch (err) {
+      pngSizeError = err instanceof Error ? err.message : String(err)
+    }
+  }
+  if (format === 'png' && !pngSizeError) {
+    try {
+      validatePngDimensions(pngTargetWidth, pngTargetHeight)
+    } catch (err) {
+      pngSizeError = err instanceof Error ? err.message : String(err)
+    }
+  }
 
   // GIF pre-flight: which pages, how long, how many frames — computed
   // BEFORE the export so the dialog can refuse the impossible ones
@@ -287,7 +326,9 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         // file is portable (deep-copy inside — the live pages untouched)
         const { inlineMediaImages } = await import('@/lib/svg-export')
         const inlined = await inlineMediaImages(pagesToExport)
-        const svgs = exportDesignToSVGs(inlined, canvasBridge.pageWidth, canvasBridge.pageHeight)
+        const svgs = svgTextMode === 'outline'
+          ? await exportDesignToOutlinedSVGs(inlined, canvasBridge.pageWidth, canvasBridge.pageHeight)
+          : exportDesignToSVGs(inlined, canvasBridge.pageWidth, canvasBridge.pageHeight)
         for (let k = 0; k < svgs.length; k++) {
           const suffix = svgs.length > 1 ? `-page-${(allPages ? 0 : currentPage) + k + 1}` : ''
           downloadSVG(svgs[k], `${base}${suffix}.svg`)
@@ -295,7 +336,9 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         }
         toast({
           title: `SVG downloaded (${svgs.length} file${svgs.length > 1 ? 's' : ''})`,
-          description: 'Text keeps font-family references — viewers fall back to installed fonts.',
+          description: svgTextMode === 'outline'
+            ? 'Text has been converted to vector paths. The SVG no longer depends on installed fonts.'
+            : 'Text remains editable and keeps font-family references.',
         })
         onOpenChange(false)
         return
@@ -349,8 +392,11 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           // wait for the stage to re-render the page
           await new Promise((r) => setTimeout(r, 220))
         }
+        const captureScale = format === 'png'
+          ? (pngSizeMode === 'scale' ? scale : fitScale(designWidth, designHeight, pngTargetWidth, pngTargetHeight))
+          : scale
         const url = await captureStage({
-          pixelScale: scale,
+          pixelScale: captureScale,
           mimeType,
           quality,
           transparentBackground: skipBg,
@@ -360,7 +406,13 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         // mislabelled file (the Safari fallback path)
         if (format === 'webp') assertWebpDataUrl(url)
         const suffix = indices.length > 1 ? `-page-${idx + 1}` : ''
-        triggerDownload(url, `${base}${suffix}.${format}`)
+        if (format === 'png') {
+          const rendered = await renderPngAtSize(url, pngTargetWidth, pngTargetHeight, skipBg)
+          const tagged = injectPngDpi(rendered, pngDpi)
+          triggerDownloadBlob(new Blob([tagged], { type: 'image/png' }), `${base}${suffix}.png`)
+        } else {
+          triggerDownload(url, `${base}${suffix}.${format}`)
+        }
         if (indices.length > 1) await new Promise((r) => setTimeout(r, 380))
       }
       if (savedPage !== useEditorStore.getState().currentPage) setCurrentPage(savedPage)
@@ -416,9 +468,69 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           <div>
             <h4 className="text-xs font-semibold text-muted-foreground mb-2">Quality</h4>
             {format === 'svg' ? (
-              <p className="text-[11px] text-muted-foreground py-3">
-                Vector export — resolution-independent, opens in browsers & vector editors.
-              </p>
+              <div className="space-y-3 py-2">
+                <p className="text-[11px] text-muted-foreground">Vector export — resolution-independent, opens in browsers and vector editors.</p>
+                <div className="space-y-2">
+                  <label className="flex items-start gap-2 rounded-xl border border-black/10 px-3 py-2.5 cursor-pointer">
+                    <input type="radio" name="svg-text-mode" checked={svgTextMode === 'editable'} onChange={() => setSvgTextMode('editable')} className="mt-1 accent-[#00C4CC]" />
+                    <span className="text-xs"><strong>Editable text</strong><span className="block text-muted-foreground">Keeps text objects and font references.</span></span>
+                  </label>
+                  <label className="flex items-start gap-2 rounded-xl border border-black/10 px-3 py-2.5 cursor-pointer">
+                    <input type="radio" name="svg-text-mode" checked={svgTextMode === 'outline'} onChange={() => setSvgTextMode('outline')} className="mt-1 accent-[#00C4CC]" />
+                    <span className="text-xs"><strong>Convert text to outlines</strong><span className="block text-muted-foreground">Converts glyphs into vector paths. Requires a matching TrueType font with full character coverage.</span></span>
+                  </label>
+                </div>
+              </div>
+            ) : format === 'png' ? (
+              <div className="space-y-3 py-2">
+                <div className="grid grid-cols-3 gap-2">
+                  {([{ id: 'scale', label: 'Scale' }, { id: 'pixels', label: 'Pixels' }, { id: 'print', label: 'Print size' }] as const).map((mode) => (
+                    <button key={mode.id} onClick={() => setPngSizeMode(mode.id)} className={cn('rounded-xl border-2 p-2 text-center text-xs font-semibold', pngSizeMode === mode.id ? 'border-[#00C4CC] bg-[#F0FBFC]' : 'border-black/10 hover:border-black/25')}>
+                      {mode.label}
+                    </button>
+                  ))}
+                </div>
+                {pngSizeMode === 'scale' ? (
+                  <>
+                    <div className="grid grid-cols-3 gap-2">
+                      {SCALES.map((s) => (
+                        <button key={s.id} onClick={() => setScale(s.id)} className={cn('rounded-xl border-2 p-2.5 text-center', scale === s.id ? 'border-[#00C4CC] bg-[#F0FBFC]' : 'border-black/10 hover:border-black/25')}>
+                          <div className="font-bold text-sm">{s.label}</div><div className="text-[11px] text-muted-foreground">{s.hint}</div>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                ) : pngSizeMode === 'pixels' ? (
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap gap-2">
+                      <button onClick={() => { setCustomPngWidth('3840'); setCustomPngHeight('2160') }} className="rounded-lg border px-3 py-1.5 text-xs">4K landscape</button>
+                      <button onClick={() => { setCustomPngWidth('2160'); setCustomPngHeight('3840') }} className="rounded-lg border px-3 py-1.5 text-xs">4K portrait</button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <label className="text-xs">Width (px)<input type="number" min="1" value={customPngWidth} onChange={(e) => setCustomPngWidth(e.target.value)} className="mt-1 w-full rounded-lg border border-black/15 px-2.5 py-2 text-sm" /></label>
+                      <label className="text-xs">Height (px)<input type="number" min="1" value={customPngHeight} onChange={(e) => setCustomPngHeight(e.target.value)} className="mt-1 w-full rounded-lg border border-black/15 px-2.5 py-2 text-sm" /></label>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap gap-2">
+                      <button onClick={() => { setPrintWidthMm('210'); setPrintHeightMm('297') }} className="rounded-lg border px-3 py-1.5 text-xs">A4</button>
+                      <button onClick={() => { setPrintWidthMm('297'); setPrintHeightMm('420') }} className="rounded-lg border px-3 py-1.5 text-xs">A3</button>
+                      <button onClick={() => { setPrintWidthMm('800'); setPrintHeightMm('2000') }} className="rounded-lg border px-3 py-1.5 text-xs">Roll-up 800×2000</button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <label className="text-xs">Width (mm)<input type="number" min="1" value={printWidthMm} onChange={(e) => setPrintWidthMm(e.target.value)} className="mt-1 w-full rounded-lg border border-black/15 px-2.5 py-2 text-sm" /></label>
+                      <label className="text-xs">Height (mm)<input type="number" min="1" value={printHeightMm} onChange={(e) => setPrintHeightMm(e.target.value)} className="mt-1 w-full rounded-lg border border-black/15 px-2.5 py-2 text-sm" /></label>
+                    </div>
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="text-xs">DPI metadata<select value={pngDpi} onChange={(e) => setPngDpi(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-black/15 px-2.5 py-2 text-sm"><option value={150}>150 DPI</option><option value={300}>300 DPI</option><option value={600}>600 DPI</option></select></label>
+                  <div className="rounded-lg bg-muted/60 px-3 py-2"><div className="text-[11px] text-muted-foreground">Output pixels</div><div className="mt-1 text-sm font-semibold tabular-nums">{pngTargetWidth.toLocaleString()} × {pngTargetHeight.toLocaleString()}</div></div>
+                </div>
+                <p className="text-[11px] text-muted-foreground">Artwork keeps its aspect ratio. If the output ratio differs, empty space is filled with white or transparency.</p>
+                {pngSizeError ? <p role="alert" className="text-xs text-red-500">{pngSizeError}</p> : null}
+              </div>
             ) : format === 'pdf' ? (
               <p className="text-[11px] text-muted-foreground py-3">
                 Vector text with embedded fonts — selectable & searchable, print-ready.
@@ -647,7 +759,7 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
             Cancel
           </Button>
-          <Button className="btn-brand-gradient gap-2 px-6" onClick={run} disabled={busy || (format === 'gif' && gifError !== null)}>
+          <Button className="btn-brand-gradient gap-2 px-6" onClick={run} disabled={busy || (format === 'gif' && gifError !== null) || (format === 'png' && pngSizeError !== null)}>
             {busy ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
             {busy ? 'Exporting…' : format === 'gif' ? 'Download GIF' : `Download ${pageCount} ${format.toUpperCase()}`}
           </Button>
