@@ -20,7 +20,7 @@ Provider credentials are resolved server-side. The browser calls the same-origin
 5. Review the SVG preview, check report and warnings. Apply only when the deterministic checks pass.
 6. Choose **替换当前页** or **添加为新页**. If the generated dimensions differ, applying the result updates the design dimensions.
 
-The generated titles, body copy, shapes and color blocks remain editable in the editor. AI output is a starting design and should still receive a human visual review before printing or publication.
+The generated titles, body copy, shapes and color blocks remain editable in the editor. AI output is a starting design and should still receive a human visual review before printing or publication. A4 and A3 presets use a 150 dpi base; adding “300 DPI” to the prompt doubles their pixel dimensions while preserving the paper size. Explicit pixel dimensions take precedence.
 
 ## Chinese and CJK typography
 
