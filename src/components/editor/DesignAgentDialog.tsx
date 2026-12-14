@@ -65,7 +65,6 @@ export function DesignAgentDialog({
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<DesignAgentResult | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [previewSvgs, setPreviewSvgs] = useState<string[]>([])
   const controllerRef = useRef<AbortController | null>(null)
 
   const selectedPreset = SIZE_PRESETS.find((item) => item.id === sizeMode)
@@ -108,21 +107,21 @@ export function DesignAgentDialog({
     return trimmed + '\n画布尺寸：' + outputWidth + '×' + outputHeight + ' px。请严格按照该尺寸生成。'
   }, [prompt, targetWidth, targetHeight])
 
-  useEffect(() => {
+  const previewSvgs = useMemo(() => {
     const pages = result?.pages ?? []
-    if (!pages.length) {
-      setPreviewSvgs([])
-      return
-    }
-    ensureDocumentFonts(pages)
-    setPreviewSvgs(pages.map((page) => {
+    return pages.map((page) => {
       try {
         return exportPageToSVG(page, resultWidth, resultHeight)
       } catch {
         return ''
       }
-    }))
+    })
   }, [result, resultWidth, resultHeight])
+
+  useEffect(() => {
+    const pages = result?.pages ?? []
+    if (pages.length) ensureDocumentFonts(pages)
+  }, [result])
 
   useEffect(() => () => controllerRef.current?.abort(), [])
 
@@ -132,7 +131,6 @@ export function DesignAgentDialog({
       controllerRef.current = null
       setError(null)
       setResult(null)
-      setPreviewSvgs([])
     }
     onOpenChange(next)
   }
@@ -152,7 +150,6 @@ export function DesignAgentDialog({
     setBusy(true)
     setError(null)
     setResult(null)
-    setPreviewSvgs([])
 
     try {
       const response = await fetch('/api/ai/design-agent', {
