@@ -15,6 +15,10 @@ describe('TrueType SVG outlines', () => {
     expect(path).toContain('Z')
   })
 
+  it('resolves composite accented glyph components', () => {
+    expect(glyphPathForText(font, 'é')).toContain('Q')
+  })
+
   it('keeps empty space glyphs empty', () => {
     expect(glyphPathForText(font, ' ')).toBe('')
   })
