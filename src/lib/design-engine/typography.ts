@@ -8,7 +8,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { FONTS } from '@/lib/editor-utils'
-import { containsCjkText, supportsCjkFontFamily } from '@/lib/fonts/script'
+import { containsChineseText, supportsChineseFontFamily } from '@/lib/fonts/script'
 import {
   asString,
   clamp,
@@ -83,10 +83,10 @@ export function selectPairing(
 ): { pairing: FontPairing; warning?: string } {
   const heading = asString(spec.heading)
   const body = asString(spec.body)
-  const hasCjk = containsCjkText(contentText)
+  const hasCjk = containsChineseText(contentText)
 
   if (heading && body && inCatalog(heading) && inCatalog(body)) {
-    if (!hasCjk || (supportsCjkFontFamily(heading) && supportsCjkFontFamily(body))) {
+    if (!hasCjk || (supportsChineseFontFamily(heading) && supportsChineseFontFamily(body))) {
       return { pairing: { id: 'pinned', heading, body, moods: [mood] } }
     }
   }
