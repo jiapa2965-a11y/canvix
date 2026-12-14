@@ -234,7 +234,7 @@ export function loopSystemPrompt(deps: {
     'TOOLS (risk: read | write | destructive):',
     toolsPromptSectionFor(mode),
     '',
-    // v0.32.4: 369 families exist — a 40-name sample hid the rest.
+    // v0.32.4: 371 families exist — a 40-name sample hid the rest.
     // Show 60 + the total and point at the (now real) list_fonts
     // tool for search: progressive discovery, not a bloated prompt.
     `Fonts available (use EXACT names; ${fontFamilies().length} total — list_fonts {query} searches the rest): ${fontFamilies().slice(0, 60).join(', ')}…`,

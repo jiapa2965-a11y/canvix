@@ -42,6 +42,8 @@ export const FONTS: FontOption[] = [
   // ── Sans — Wave 2 additions (on-demand) ──
   { family: 'Roboto', label: 'Roboto', weights: '400,500,700,900', category: 'sans' },
   { family: 'Noto Sans', label: 'Noto Sans', weights: '400,700', category: 'sans' },
+  // Chinese poster typography (Google Fonts CJK family; loaded on demand).
+  { family: 'Noto Sans SC', label: '思源黑体 / Noto Sans SC', weights: '400,500,700,900', category: 'sans' },
   { family: 'Mulish', label: 'Mulish', weights: '400,700,800', category: 'sans' },
   { family: 'Karla', label: 'Karla', weights: '400,700,800', category: 'sans' },
   { family: 'Heebo', label: 'Heebo', weights: '400,700,800', category: 'sans' },
@@ -133,6 +135,7 @@ export const FONTS: FontOption[] = [
   { family: 'Cinzel', label: 'Cinzel', weights: '400,700', category: 'serif' },
   // ── Serif — Wave 2 additions (on-demand) ──
   { family: 'Noto Serif', label: 'Noto Serif', weights: '400,700', category: 'serif' },
+  { family: 'Noto Serif SC', label: '思源宋体 / Noto Serif SC', weights: '400,700,900', category: 'serif' },
   { family: 'Roboto Serif', label: 'Roboto Serif', weights: '400,700', category: 'serif' },
   { family: 'Source Serif 4', label: 'Source Serif 4', weights: '400,600,700', category: 'serif' },
   { family: 'PT Serif', label: 'PT Serif', weights: '400,700', category: 'serif' },
