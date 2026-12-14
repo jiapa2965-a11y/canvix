@@ -37,7 +37,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   // the returned TrueType file contains every glyph used by the poster.
   const text = req.nextUrl.searchParams.get('text') ?? ''
 
-  if (!family || family.length > 40 || !FAMILY_RE.test(family) || !WEIGHTS.has(weight) || Array.from(text).length > 4000 || /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/.test(text)) {
+  if (!family || family.length > 40 || !FAMILY_RE.test(family) || !WEIGHTS.has(weight) || Array.from(text).length > 4000 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(text)) {
     return NextResponse.json({ error: 'invalid request' }, { status: 400 })
   }
 
