@@ -21,6 +21,20 @@ function chunk(type: string, data: Uint8Array): Uint8Array {
   return out
 }
 
+function findChunkOffsets(bytes: Uint8Array, target: string): number[] {
+  const offsets: number[] = []
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  let offset = 8
+  while (offset + 12 <= bytes.length) {
+    const length = view.getUint32(offset)
+    const type = new TextDecoder().decode(bytes.subarray(offset + 4, offset + 8))
+    if (type === target) offsets.push(offset)
+    offset += 12 + length
+    if (type === 'IEND') break
+  }
+  return offsets
+}
+
 function minimalPng(): Uint8Array {
   const signature = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])
   const ihdr = new Uint8Array(13)
@@ -58,23 +72,23 @@ describe('PNG DPI metadata', () => {
     const output = injectPngDpi(minimalPng(), 300)
     const dims = getPngDimensions(output)
     expect(dims).toEqual({ width: 1, height: 1 })
-    const marker = new TextDecoder().decode(output)
-    expect(marker).toContain('pHYs')
-    const at = marker.indexOf('pHYs')
-    const view = new DataView(output.buffer, output.byteOffset + at + 4, 9)
+    const offsets = findChunkOffsets(output, 'pHYs')
+    expect(offsets).toHaveLength(1)
+    const at = offsets[0]
+    const view = new DataView(output.buffer, output.byteOffset + at + 8, 9)
     expect(view.getUint32(0)).toBe(11_811)
     expect(view.getUint32(4)).toBe(11_811)
     expect(view.getUint8(8)).toBe(1)
-    const crcOffset = at + 4 + 9
-    const expectedCrc = crc32(output.subarray(at, crcOffset))
+    const crcOffset = at + 8 + 9
+    const expectedCrc = crc32(output.subarray(at + 4, crcOffset))
     expect(new DataView(output.buffer, output.byteOffset + crcOffset, 4).getUint32(0)).toBe(expectedCrc)
   })
 
   it('replaces existing pHYs metadata instead of duplicating it', () => {
     const first = injectPngDpi(minimalPng(), 150)
     const second = injectPngDpi(first, 300)
-    const marker = new TextDecoder().decode(second)
-    expect(marker.match(/pHYs/g)).toHaveLength(1)
-    expect(new DataView(second.buffer, second.byteOffset + marker.indexOf('pHYs') + 4, 9).getUint32(0)).toBe(11_811)
+    const offsets = findChunkOffsets(second, 'pHYs')
+    expect(offsets).toHaveLength(1)
+    expect(new DataView(second.buffer, second.byteOffset + offsets[0] + 8, 9).getUint32(0)).toBe(11_811)
   })
 })
