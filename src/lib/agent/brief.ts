@@ -315,7 +315,13 @@ export function extractBrief(message: string, pageWidth?: number, pageHeight?: n
 
   // design type noun
   const typeMatch = lower.match(/\b(poster|flyer|menu|logo|banner|thumbnail|deck|presentation|slide|business\s*card|infographic|campaign|invitation|certificate|resume|newsletter|ad|advert|social\s*media\s*post)\b/)
-  const designType = typeMatch ? typeMatch[1].replace(/\s+/g, ' ') : undefined
+  const chineseType = /海报|主视觉/.test(lower) ? 'poster'
+    : /宣传单|折页/.test(lower) ? 'flyer'
+      : /菜单/.test(lower) ? 'menu'
+        : /名片/.test(lower) ? 'business card'
+          : /标志|标识/.test(lower) ? 'logo'
+            : undefined
+  const designType = typeMatch ? typeMatch[1].replace(/\s+/g, ' ') : chineseType
 
   // restrictions
   const restrictions: string[] = []
