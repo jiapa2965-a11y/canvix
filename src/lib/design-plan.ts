@@ -21,6 +21,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { FONTS } from '@/lib/editor-utils'
+import { containsCjkText, supportsCjkFontFamily } from '@/lib/fonts/script'
 import {
   createTextElement,
   createShapeElement,
@@ -138,7 +139,11 @@ function normalizeElement(raw: unknown, width: number, height: number, index: nu
   if (type === 'text') {
     spec.text = asString(el.text, 'Text').slice(0, 400)
     spec.fontSize = clamp(asNumber(el.fontSize, 40), 10, 280)
-    spec.fontFamily = knownFont(el.fontFamily) ?? 'Poppins'
+    const requestedFont = knownFont(el.fontFamily)
+    const cjkCopy = containsCjkText(spec.text ?? '')
+    spec.fontFamily = requestedFont && (!cjkCopy || supportsCjkFontFamily(requestedFont))
+      ? requestedFont
+      : cjkCopy ? 'Noto Sans SC' : 'Poppins'
     spec.bold = asBool(el.bold, false)
     spec.fill = asHex(el.fill, '#1F2226')
     spec.align = asEnum(el.align, ['left', 'center', 'right'] as const, 'center')
