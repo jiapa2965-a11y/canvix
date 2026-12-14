@@ -10,6 +10,8 @@
 import { parseTtf } from './pdf/ttf'
 import { glyphToSvgPath } from './ttf-outline'
 import type { ParsedTtf } from './pdf/ttf'
+import type { PageData } from './types'
+import { exportDesignToSVGs } from './svg-export'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const MAX_OUTLINE_TEXT_CHARS = 4_000
@@ -298,9 +300,6 @@ export async function outlineSvgText(svg: string): Promise<{ svg: string; conver
   }
 }
 
-
-import type { PageData } from './types'
-import { exportDesignToSVGs } from './svg-export'
 
 /** Serialize pages and convert every supported text glyph to vector paths. */
 export async function exportDesignToOutlinedSVGs(
