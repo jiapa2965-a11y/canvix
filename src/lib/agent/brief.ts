@@ -303,10 +303,20 @@ export function extractBrief(message: string, pageWidth?: number, pageHeight?: n
       break
     }
   }
-  // format fills dimensions ONLY when none were explicit
+  // format fills dimensions ONLY when none were explicit. Print presets
+  // are authored at 150 dpi; an explicit DPI scales their pixel dimensions
+  // while preserving the physical paper size.
   if (!dimensions && format && FORMAT_PRESETS[format]) {
     const preset = FORMAT_PRESETS[format]
-    dimensions = { tier: 'preference', width: preset.width, height: preset.height }
+    const dpiMatch = m.match(/\b(\d{2,4})\s*dpi\b/i)
+    const dpi = dpiMatch ? Math.min(600, Math.max(72, Number(dpiMatch[1]))) : 150
+    const isPrintPreset = ['a4', 'a4-landscape', 'a3', 'a3-landscape', 'poster', 'flyer', 'menu'].includes(format)
+    const scale = isPrintPreset ? dpi / 150 : 1
+    dimensions = {
+      tier: 'preference',
+      width: Math.round(preset.width * scale),
+      height: Math.round(preset.height * scale),
+    }
   }
   // last resort: the current page (edit mode keeps the user's canvas)
   if (!dimensions && pageWidth && pageHeight) {
