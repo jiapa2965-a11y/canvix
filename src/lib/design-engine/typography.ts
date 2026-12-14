@@ -8,6 +8,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { FONTS } from '@/lib/editor-utils'
+import { containsChineseText, supportsChineseFontFamily } from '@/lib/fonts/script'
 import {
   asString,
   clamp,
@@ -36,6 +37,19 @@ export const PAIRINGS: FontPairing[] = [
 
 const DEFAULT_PAIRING = PAIRINGS[0]
 
+const CJK_SERIF_PAIRING: FontPairing = {
+  id: 'noto-serif-sc-sans',
+  heading: 'Noto Serif SC',
+  body: 'Noto Sans SC',
+  moods: ['warm', 'neutral', 'minimal'],
+}
+const CJK_SANS_PAIRING: FontPairing = {
+  id: 'noto-sans-sc',
+  heading: 'Noto Sans SC',
+  body: 'Noto Sans SC',
+  moods: ['cool', 'vibrant'],
+}
+
 function inCatalog(family: string): boolean {
   return FONTS.some((f) => f.family === family)
 }
@@ -60,14 +74,27 @@ const ROLE_EXPONENT: Record<ContentRole, number> = {
   label: -0.85,
 }
 
-/** Pick the pairing: explicit families win (validated), else the
- * first pairing whose moods include the brief mood, else default. */
-export function selectPairing(spec: TypographySpec, mood: PaletteMood): { pairing: FontPairing; warning?: string } {
+/** Pick a catalog pairing. CJK copy is routed to fonts with real
+ * glyph coverage so SVG outlines and PDF embedding retain every glyph. */
+export function selectPairing(
+  spec: TypographySpec,
+  mood: PaletteMood,
+  contentText = '',
+): { pairing: FontPairing; warning?: string } {
   const heading = asString(spec.heading)
   const body = asString(spec.body)
+  const hasCjk = containsChineseText(contentText)
+
   if (heading && body && inCatalog(heading) && inCatalog(body)) {
-    return { pairing: { id: 'pinned', heading, body, moods: [mood] } }
+    if (!hasCjk || (supportsChineseFontFamily(heading) && supportsChineseFontFamily(body))) {
+      return { pairing: { id: 'pinned', heading, body, moods: [mood] } }
+    }
   }
+
+  if (hasCjk) {
+    return { pairing: mood === 'cool' || mood === 'vibrant' ? CJK_SANS_PAIRING : CJK_SERIF_PAIRING }
+  }
+
   const byMood = PAIRINGS.find((p) => p.moods.includes(mood))
   const pairing = byMood ?? DEFAULT_PAIRING
   if (!byMood) return { pairing, warning: `no pairing for mood '${mood}' — defaulted to ${pairing.id}` }
@@ -84,8 +111,9 @@ export function assignTypeScale(
   spec: TypographySpec,
   mood: PaletteMood,
   width: number,
+  contentText = '',
 ): AssignedTypography {
-  const { pairing, warning } = selectPairing(spec, mood)
+  const { pairing, warning } = selectPairing(spec, mood, contentText)
   const scale = clamp(spec.scale ?? 1.333, 1.05, 1.8)
   const base = clamp(Math.round(width * 0.022), 14, 44)
   const sizes = {} as Record<ContentRole, number>

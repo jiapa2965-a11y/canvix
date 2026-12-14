@@ -73,6 +73,23 @@ describe('normalizePlan', () => {
     expect(plan.name).toBe('AI plan')
   })
 
+  it('uses a CJK-capable fallback when a model selects a Latin-only font for Chinese copy', () => {
+    const plan = normalizePlan(
+      {
+        pages: [{
+          elements: [
+            { type: 'text', text: '上海健康医学院', fontFamily: 'Poppins', x: 40, y: 40, width: 800 },
+            { type: 'text', text: '校园文化活动', fontFamily: 'Noto Serif SC', x: 40, y: 180, width: 800 },
+          ],
+        }],
+      },
+      W,
+      H,
+    )
+    expect(plan.pages[0].elements[0].fontFamily).toBe('Noto Sans SC')
+    expect(plan.pages[0].elements[1].fontFamily).toBe('Noto Serif SC')
+  })
+
   it('caps pages and per-page elements', () => {
     const raw = {
       pages: Array.from({ length: 20 }, (_, pi) => ({

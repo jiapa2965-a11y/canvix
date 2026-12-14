@@ -27,6 +27,7 @@ import type { BlockNode, ContentRole, ContentSlot } from '@/lib/design-spec/type
 import type { ExpandedPalette } from './palette'
 import { onColor } from './palette'
 import type { AssignedTypography } from './typography'
+import { approxTextWidth } from '@/lib/text-width'
 import { gridInRect, stackInRect, type Rect } from './layout'
 
 export interface BuildContext {
@@ -45,26 +46,48 @@ export interface ComposedElements {
   warnings: string[]
 }
 
-/** Plan-route text estimate convention (conservative). */
+/** Script-aware text estimate. Latin keeps the existing 0.62 em
+ * convention; CJK and full-width glyphs use their full em advance. */
 export function estimateTextWidth(text: string, fontSize: number): number {
-  return text.length * 0.62 * fontSize
+  return approxTextWidth(text, fontSize, 0, 0.62)
 }
 
-/** Greedy word-wrap under the plan-route estimate. Splits on spaces
- * only — the text itself is never altered (the exact-text contract:
- * the element keeps the FULL string; the renderer wraps it). A word
- * wider than the box stays on its own line and fails honestly. */
+/** Split an over-wide token at code-point boundaries. This is important
+ * for Chinese, where sentences commonly contain no spaces. The original
+ * text element is never altered; this array is used only for geometry. */
+function splitTokenToFit(token: string, width: number, fontSize: number): string[] {
+  const chunks: string[] = []
+  let chunk = ''
+  for (const glyph of token) {
+    const candidate = chunk + glyph
+    if (chunk && estimateTextWidth(candidate, fontSize) > width) {
+      chunks.push(chunk)
+      chunk = glyph
+    } else {
+      chunk = candidate
+    }
+  }
+  if (chunk) chunks.push(chunk)
+  return chunks
+}
+
+/** Greedy word-wrap with hard breaks for over-wide tokens, including
+ * space-free CJK copy. Required text remains intact on the editor node. */
 export function wrapLines(text: string, width: number, fontSize: number): string[] {
   const words = text.split(/\s+/).filter(Boolean)
   const lines: string[] = []
   let line = ''
-  for (const w of words) {
-    const candidate = line ? `${line} ${w}` : w
-    if (!line || estimateTextWidth(candidate, fontSize) <= width) line = candidate
-    else {
-      lines.push(line)
-      line = w
+  for (const word of words) {
+    const candidate = line ? `${line} ${word}` : word
+    if (estimateTextWidth(candidate, fontSize) <= width) {
+      line = candidate
+      continue
     }
+
+    if (line) lines.push(line)
+    const chunks = splitTokenToFit(word, width, fontSize)
+    if (chunks.length > 1) lines.push(...chunks.slice(0, -1))
+    line = chunks[chunks.length - 1] ?? ''
   }
   if (line) lines.push(line)
   return lines.length ? lines : ['']

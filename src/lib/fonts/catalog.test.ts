@@ -53,6 +53,11 @@ describe('font catalog (v0.17 Wave 2)', () => {
     expect(byFamily.get('Noto Sans SC')?.category).toBe('sans')
     expect(byFamily.get('Noto Serif SC')?.category).toBe('serif')
     expect(byFamily.get('Noto Sans SC')?.weights).toContain('900')
+    expect(byFamily.get('Noto Serif SC')?.category).toBe('serif')
+    expect(byFamily.get('LXGW WenKai')?.category).toBe('serif')
+    expect(byFamily.get('ZCOOL XiaoWei')?.category).toBe('display')
+    expect(byFamily.get('ZCOOL QingKe HuangYou')?.category).toBe('display')
+    expect(byFamily.get('ZCOOL KuaiLe')?.category).toBe('display')
   })
 
   it('defaults used by docs & templates resolve to real catalog entries', () => {

@@ -19,6 +19,25 @@ describe('selectPairing', () => {
     const neutral = selectPairing({}, 'neutral')
     expect(neutral.pairing).toBeTruthy()
   })
+  it('routes Chinese copy to real CJK-capable fonts', () => {
+    const { pairing } = selectPairing({}, 'warm', '上海健康医学院校园文化活动')
+    expect(pairing.heading).toBe('Noto Serif SC')
+    expect(pairing.body).toBe('Noto Sans SC')
+  })
+  it('uses a clean CJK sans pairing for cool and vibrant Chinese posters', () => {
+    const { pairing } = selectPairing({}, 'cool', '人工智能与未来医学')
+    expect(pairing.heading).toBe('Noto Sans SC')
+    expect(pairing.body).toBe('Noto Sans SC')
+  })
+  it('does not keep Latin-only pinned fonts for Chinese copy', () => {
+    const { pairing } = selectPairing({ heading: 'Poppins', body: 'Inter' }, 'warm', '中文标题')
+    expect(pairing.heading).toBe('Noto Serif SC')
+    expect(pairing.body).toBe('Noto Sans SC')
+  })
+  it('keeps an explicit CJK-capable pairing when supplied', () => {
+    const { pairing } = selectPairing({ heading: 'Noto Serif SC', body: 'Noto Sans SC' }, 'warm', '中文标题')
+    expect(pairing.id).toBe('pinned')
+  })
   it('every pairing family exists in the live catalog', () => {
     for (const p of PAIRINGS) {
       expect(FONTS.some((f) => f.family === p.heading), p.heading).toBe(true)

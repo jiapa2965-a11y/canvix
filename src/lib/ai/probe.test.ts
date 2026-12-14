@@ -49,6 +49,18 @@ beforeEach(() => {
 })
 
 describe('classifyProbeError (A3)', () => {
+  it.each([
+    ['429: You have no credits remaining', '额度不足'],
+    ['429: insufficient_quota', '额度不足'],
+    ['402: payment required', '额度不足'],
+    ['429: too many requests', '频率受限'],
+  ])('rejects an unusable endpoint: %s', (response, reason) => {
+    const verdict = classifyProbeError('text', new Error('API request failed with status ' + response))
+    expect(verdict.ok).toBe(false)
+    expect(verdict.message).toContain(reason)
+  })
+
+
   it('a 404 from the image endpoint is a NOT-SERVED verdict that names the fix', () => {
     const v = classifyProbeError('image', new Error('API request failed with status 404: 404 page not found'))
     expect(v.ok).toBe(false)

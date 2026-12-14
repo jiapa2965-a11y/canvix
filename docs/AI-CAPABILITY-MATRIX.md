@@ -125,3 +125,12 @@ history/collab), C = needs confirmation (destructive tier), ✅ = supported, ⚠
 - **File upload** — no server filesystem; uploads are a browser-file workflow. Data-URL images (≤4 MB, validated), stock, and generated media cover agent needs.
 - **Zoom/grid/guides/rulers** — view state, not document state; the agent receives full document geometry instead of a viewport.
 - **Beat pulse** — requires timing against audio analysis; skipped this wave.
+
+
+## One-prompt generation workflow (follow-up integration)
+
+| Capability | Editor UI | Server path | Output | Safety / review |
+|---|---|---|---|---|
+| One-prompt AI design generation | AI 设计 in the top bar; File menu entry | POST /api/ai/design-agent | DesignSpec compiled to editable PageData | Text-provider BYOK, admin feature switch, exact-copy and geometry checks, up to three bounded correction rounds |
+| Rendered visual critique | Included in AI 设计 result report when a Vision slot is configured | DesignAgent renderer + Vision provider | Preview and critique stages | Optional; unavailable status is shown honestly when no Vision provider is configured |
+| CJK-aware typography and wrapping | Automatic for AI-generated Chinese/Japanese/Korean copy | design-engine typography, text-width, SVG serializer | Noto Sans SC / Noto Serif SC and full-width-aware line wrapping | Required text remains unchanged; SVG outline and PDF font coverage still apply |

@@ -51,6 +51,15 @@ export function classifyProbeError(slot: string, err: unknown): ProbeVerdict {
     .trim()
     .slice(0, 220)
 
+  if (status === 429 || status === 402) {
+    const billing = status === 402 || /insufficient_quota|no credits remaining|exceeded your current quota|billing_hard_limit/i.test(raw)
+    return {
+      ok: false, slot, endpoint, httpStatus: status,
+      message: billing
+        ? `API 额度不足 (HTTP ${status})。请检查服务商的余额和项目额度后重试。`
+        : '请求频率受限 (HTTP 429)。请稍后重试，或检查服务商的速率限制。',
+    }
+  }
   if (status === 404 || status === 405) {
     return {
       ok: false,
