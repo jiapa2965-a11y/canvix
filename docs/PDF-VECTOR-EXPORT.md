@@ -114,3 +114,19 @@ strip rule.
 - Embed host labels render full-opacity white in the std14 path
   (alpha is approximated).
 - Audio/video elements are omitted (SVG-export parity).
+
+
+## Chinese poster typography (Canvix fork extension)
+
+The font catalog includes **Noto Sans SC** (思源黑体) and **Noto Serif SC** (思源宋体) as on-demand browser fonts. They can be selected in the editor and used by the existing SVG and PDF export paths.
+
+For dependable offline use and full CJK PDF embedding, configure locally hosted TrueType files with the existing site-font registry. Set `CANVIX_CUSTOM_FONTS` to a mounted directory containing `fonts.json` and the corresponding full-coverage `.ttf` files, for example:
+
+```json
+[
+  { "family": "Noto Sans SC Local", "category": "sans", "weights": { "400": "NotoSansSC-Regular.ttf", "700": "NotoSansSC-Bold.ttf" } },
+  { "family": "Noto Serif SC Local", "category": "serif", "weights": { "400": "NotoSerifSC-Regular.ttf", "700": "NotoSerifSC-Bold.ttf" } }
+]
+```
+
+The site-font route serves these files same-origin, and the PDF exporter can embed/subset them through its existing TrueType pipeline. Use licensed font files and retain their license notices. The Google Fonts CJK web family may be delivered as multiple unicode-range subsets; the current PDF TTF resolver returns one face URL, so a full-coverage local TTF is the reliable print-PDF path until multi-subset aggregation is implemented.
