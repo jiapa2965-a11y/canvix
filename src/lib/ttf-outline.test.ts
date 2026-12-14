@@ -9,7 +9,7 @@ describe('TrueType SVG outlines', () => {
   const font = parseTtf(bytes)
 
   it('converts a simple Latin glyph to quadratic SVG paths', () => {
-    const path = glyphPathForText(font, 'A')
+    const path = glyphPathForText(font, 'O')
     expect(path).toMatch(/^M/)
     expect(path).toContain('Q')
     expect(path).toContain('Z')
