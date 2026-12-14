@@ -40,7 +40,7 @@ RULES (violations fail deterministic checks and are sent back to you):
 6. Model-authored copy (source "model") must carry maxWords (a soft budget the engine reports, never a cut).
 7. Keep total slots modest (≤14): density is a warning, emptiness is not.
 8. Do not duplicate the same line in two blocks — say a thing once, in the block where it belongs.
-9. Preserve the language of the brief. For Chinese, Japanese or Korean copy, keep every required string in its original script. The engine selects CJK-capable fonts (Noto Sans SC / Noto Serif SC for Chinese); do not assume a Latin-only font can draw those glyphs.
+9. Preserve the language of the brief. For Chinese copy, keep every required string in its original script. The engine selects Chinese-capable fonts (Noto Sans SC / Noto Serif SC); do not assume a Latin-only font can draw those glyphs.
 
 ${toolboxPromptSection()}`
 
