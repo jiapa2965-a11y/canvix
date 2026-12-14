@@ -318,7 +318,7 @@ export function parseTtf(bytes: Uint8Array): ParsedTtf {
       const end = sub.u32()
       const startGid = sub.u32()
       for (let cp = start; cp <= end && cp <= 0x10ffff; cp++) {
-        if (cp >= 0 && cp <= 0xffff) cmapMap.set(cp, startGid + (cp - start))
+        if (cp >= 0 && cp <= 0x10ffff) cmapMap.set(cp, startGid + (cp - start))
       }
     }
   } else if (format === 6 || format === 0) {
