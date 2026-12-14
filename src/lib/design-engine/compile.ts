@@ -94,7 +94,8 @@ export function compileSpec(spec: DesignSpec): CompileResult {
   const warnings: string[] = []
   const palette = expandPalette(spec.palette)
   warnings.push(...palette.warnings)
-  const typography = assignTypeScale(spec.typography, spec.palette.mood, spec.format.width)
+  const briefCopy = spec.blocks.flatMap((block) => block.content.map((slot) => slot.text)).join('\n')
+  const typography = assignTypeScale(spec.typography, spec.palette.mood, spec.format.width, briefCopy)
   if (typography.warning) warnings.push(typography.warning)
 
   const backdrops: AnyElement[] = []
