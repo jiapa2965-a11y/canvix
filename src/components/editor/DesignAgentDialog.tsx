@@ -94,12 +94,13 @@ export function DesignAgentDialog({
   }, [prompt, targetWidth, targetHeight])
 
   useEffect(() => {
-    if (!resultPages.length) {
+    const pages = result?.pages ?? []
+    if (!pages.length) {
       setPreviewSvgs([])
       return
     }
-    ensureDocumentFonts(resultPages)
-    setPreviewSvgs(resultPages.map((page) => {
+    ensureDocumentFonts(pages)
+    setPreviewSvgs(pages.map((page) => {
       try {
         return exportPageToSVG(page, resultWidth, resultHeight)
       } catch {
