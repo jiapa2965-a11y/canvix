@@ -400,9 +400,9 @@ export function DesignAgentDialog({
                 </div>
               ) : null}
 
-              {result?.report?.visualVerification === 'unavailable' ? (
+              {(result?.report?.visualVerification === 'unavailable' || result?.report?.visualVerification === 'unverified') ? (
                 <p className="rounded-lg bg-amber-300/5 px-3 py-2 text-[11px] leading-5 text-amber-100/70">
-                  结构检查已执行。当前未配置视觉复核模型，因此没有进行图像级审阅。
+                  结构检查已执行，但本次没有完成图像级审阅。请在发布前人工检查版面和字体。
                 </p>
               ) : null}
 
