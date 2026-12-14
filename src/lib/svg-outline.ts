@@ -201,6 +201,8 @@ export async function outlineSvgText(svg: string): Promise<{ svg: string; conver
     const textElements = Array.from(root.querySelectorAll('text')) as SVGTextElement[]
     const allRuns = textElements.map(collectTextRuns)
     const totalChars = allRuns.flat().reduce((sum, run) => sum + toCodepoints(run.text).length, 0)
+    const emojiRun = allRuns.flat().find((run) => toCodepoints(run.text).some(isEmoji))
+    if (emojiRun) throw new Error('Color emoji cannot be converted to monochrome font outlines. Replace emoji stickers with vector icons or images before outlining.')
     if (totalChars > MAX_OUTLINE_TEXT_CHARS) {
       throw new Error(`This design contains ${totalChars.toLocaleString()} text characters. SVG outline export currently supports up to ${MAX_OUTLINE_TEXT_CHARS.toLocaleString()} characters per file.`)
     }
