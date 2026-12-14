@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AlertCircle, CheckCircle2, Loader2, Plus, RefreshCw, Sparkles, Wand2 } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Loader2, RefreshCw, Sparkles, Wand2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { toast } from '@/hooks/use-toast'
@@ -106,7 +106,7 @@ export function DesignAgentDialog({
         return ''
       }
     }))
-  }, [result, resultPages, resultWidth, resultHeight])
+  }, [result, resultWidth, resultHeight])
 
   useEffect(() => () => controllerRef.current?.abort(), [])
 
@@ -307,7 +307,7 @@ export function DesignAgentDialog({
               <div className="flex items-center gap-2">
                 {busy ? (
                   <Button className="h-11 flex-1 rounded-xl bg-white/10 text-white hover:bg-white/15" onClick={stop}>
-                    <Plus size={15} className="mr-1 rotate-45" /> 停止生成
+                    <X size={15} className="mr-1" /> 停止生成
                   </Button>
                 ) : (
                   <Button className="h-11 flex-1 rounded-xl bg-gradient-to-r from-[#02C0CC] to-[#7630D7] text-white hover:opacity-90" onClick={() => void generate()}>
