@@ -163,7 +163,7 @@ export const AGENT_TOOLS: AgentTool[] = [
   {
     // v0.32.4: the sanitizer's font errors have pointed at
     // "list_fonts" since v0.29 — but the tool never existed, so the
-    // model was directed at a phantom. The catalog holds 369
+    // model was directed at a phantom. The catalog holds 371
     // families; the system prompt shows a sample, this tool streams
     // the rest (searchable, capped) — progressive capability
     // discovery without bloating every turn.
