@@ -409,7 +409,7 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         if (format === 'png') {
           const rendered = await renderPngAtSize(url, pngTargetWidth, pngTargetHeight, skipBg)
           const tagged = injectPngDpi(rendered, pngDpi)
-          triggerDownloadBlob(new Blob([tagged], { type: 'image/png' }), `${base}${suffix}.png`)
+          triggerDownloadBlob(new Blob([tagged.buffer as ArrayBuffer], { type: 'image/png' }), `${base}${suffix}.png`)
         } else {
           triggerDownload(url, `${base}${suffix}.${format}`)
         }
@@ -516,7 +516,7 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                     <div className="flex flex-wrap gap-2">
                       <button onClick={() => { setPrintWidthMm('210'); setPrintHeightMm('297') }} className="rounded-lg border px-3 py-1.5 text-xs">A4</button>
                       <button onClick={() => { setPrintWidthMm('297'); setPrintHeightMm('420') }} className="rounded-lg border px-3 py-1.5 text-xs">A3</button>
-                      <button onClick={() => { setPrintWidthMm('800'); setPrintHeightMm('2000') }} className="rounded-lg border px-3 py-1.5 text-xs">Roll-up 800×2000</button>
+                      <button onClick={() => { setPrintWidthMm('800'); setPrintHeightMm('2000'); setPngDpi(150) }} className="rounded-lg border px-3 py-1.5 text-xs">Roll-up 800×2000 · 150 DPI</button>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <label className="text-xs">Width (mm)<input type="number" min="1" value={printWidthMm} onChange={(e) => setPrintWidthMm(e.target.value)} className="mt-1 w-full rounded-lg border border-black/15 px-2.5 py-2 text-sm" /></label>
