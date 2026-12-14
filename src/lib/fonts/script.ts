@@ -26,5 +26,5 @@ export function containsChineseText(text: string): boolean {
 }
 
 export function supportsChineseFontFamily(family: string): boolean {
-  return Chinese_FONT_FAMILIES.has(family)
+  return CHINESE_FONT_FAMILIES.has(family)
 }
