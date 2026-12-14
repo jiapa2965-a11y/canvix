@@ -29,6 +29,7 @@ interface TextRun {
 interface LoadedOutlineFont {
   font: ParsedTtf
   alias: string
+  syntheticItalic: boolean
 }
 
 const fontCache = new Map<string, Promise<LoadedOutlineFont>>()
@@ -101,7 +102,7 @@ async function fetchOutlineFont(
     })
     const lookup = await fetch(`/api/fonts/ttf?${params.toString()}`, { cache: 'force-cache' })
     if (!lookup.ok) throw new Error(`Could not find a TrueType font for “${family}” (HTTP ${lookup.status}). Register a full-coverage local TTF font or choose another font.`)
-    const data = (await lookup.json()) as { url?: string }
+    const data = (await lookup.json()) as { url?: string; italic?: boolean }
     if (
       typeof data.url !== 'string' ||
       !(data.url.startsWith('https://fonts.gstatic.com/') || data.url.startsWith('/api/fonts/site/'))
@@ -116,13 +117,17 @@ async function fetchOutlineFont(
     const bytes = new Uint8Array(buffer)
     const font = parseTtf(bytes)
     const alias = `CanvixOutline_${stableHash(key)}`
+    // Site-font manifests currently provide weight files but no separate
+    // italic files. Let the browser synthesize oblique for those faces and
+    // apply the same small shear to the vector outline.
+    const actualItalic = data.italic === true
     const face = new FontFace(alias, buffer, {
       weight: String(weight),
-      style: italic ? 'italic' : 'normal',
+      style: actualItalic ? 'italic' : 'normal',
     })
     await face.load()
     document.fonts.add(face)
-    return { font, alias }
+    return { font, alias, syntheticItalic: italic && !actualItalic }
   })()
 
   fontCache.set(key, promise)
@@ -294,7 +299,7 @@ export async function outlineSvgText(svg: string): Promise<{ svg: string; conver
           path.setAttribute('d', pathData)
           path.setAttribute(
             'transform',
-            `translate(${position.x.toFixed(3)} ${position.y.toFixed(3)}) rotate(${rotation.toFixed(3)}) scale(${scale.toFixed(7)} ${scale.toFixed(7)})`,
+            `translate(${position.x.toFixed(3)} ${position.y.toFixed(3)}) rotate(${rotation.toFixed(3)})${face.syntheticItalic ? ' skewX(-12)' : ''} scale(${scale.toFixed(7)} ${scale.toFixed(7)})`,
           )
           setPathStyle(path, style)
           group.appendChild(path)
