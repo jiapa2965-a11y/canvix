@@ -57,6 +57,10 @@ For every `(family, bold, italic)` a document's text needs:
    the subset (e.g. CJK text in Poppins), the whole element
    rasterizes instead of shipping tofu boxes.
 
+### Chinese and other CJK text
+
+For CJK text, select a family with actual glyph coverage such as **Noto Sans SC** or **Noto Serif SC**. The AI design compiler detects Chinese, Japanese and Korean copy and automatically selects CJK-capable heading/body families; the AI plan normalizer also replaces a Latin-only model choice when necessary. With Google Fonts reachable, the PDF exporter downloads and embeds the used TrueType subset, keeping supported Chinese text selectable and vector. If coverage is below the 75% gate, the affected text element is rasterized independently and the rest of the page remains vector.
+
 | App category | Standard-14 fallback |
 |---|---|
 | sans (Inter, Poppins, … 18 families) | Helvetica |
