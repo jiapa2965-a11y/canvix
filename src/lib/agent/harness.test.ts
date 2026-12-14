@@ -2388,13 +2388,13 @@ describe('v0.32.4 · guard exits audit their residue (the wrap-up hole)', () => 
 })
 
 describe('v0.32.4 · list_fonts (the phantom tool, now real)', () => {
-  it('lists and filters the 369-family catalog with a cap', () => {
+  it('lists and filters the 371-family catalog with a cap', () => {
     const tool = AGENT_TOOL_MAP.get('list_fonts')
     expect(tool).toBeTruthy()
     const all = tool!.sanitize({ limit: 10 }, ctx)
     expect(all.ok).toBe(true)
     expect(String((all as { observation?: string }).observation)).toContain('Font families')
-    expect(String((all as { observation?: string }).observation)).toContain('of 369')
+    expect(String((all as { observation?: string }).observation)).toContain('of 371')
     const query = tool!.sanitize({ query: 'mono', limit: 20 }, ctx)
     expect(query.ok).toBe(true)
     const obs = String((query as { observation?: string }).observation)
@@ -2422,7 +2422,7 @@ describe('v0.32.4 · run ledger renders into the system prompt', () => {
     const without = loopSystemPrompt({ design, ctx, mode: 'create' })
     expect(without).not.toContain('YOUR RECENT RUNS IN THIS DESIGN')
     // the font sample now carries the real catalog size + discovery pointer
-    expect(without).toContain('369 total')
+    expect(without).toContain('371 total')
     expect(without).toContain('list_fonts')
   })
 })
