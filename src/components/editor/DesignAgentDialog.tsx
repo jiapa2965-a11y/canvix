@@ -17,7 +17,8 @@ type AgentStage = { name: string; ok: boolean; detail: string }
 interface DesignAgentResult {
   outcome?: string
   pages?: PageData[]
-  checks?: { passed?: boolean; failures?: string[] }
+  checks?: { passed?: boolean; failures?: string[] } | null
+  briefConformance?: string[]
   warnings?: string[]
   report?: {
     modelCalls?: number
@@ -393,6 +394,17 @@ export function DesignAgentDialog({
                 <p className="rounded-lg bg-amber-300/5 px-3 py-2 text-[11px] leading-5 text-amber-100/70">
                   结构检查已执行。当前未配置视觉复核模型，因此没有进行图像级审阅。
                 </p>
+              ) : null}
+
+              {(result?.checks?.failures?.length || result?.briefConformance?.length) ? (
+                <div className="rounded-xl border border-amber-300/15 bg-amber-300/5 p-3">
+                  <p className="mb-1 text-xs font-semibold text-amber-100/80">需要处理的检查项</p>
+                  <ul className="space-y-1 text-[11px] leading-5 text-amber-100/65">
+                    {[...(result?.checks?.failures ?? []), ...(result?.briefConformance ?? [])].slice(0, 8).map((failure, index) => (
+                      <li key={index}>• {failure}</li>
+                    ))}
+                  </ul>
+                </div>
               ) : null}
 
               {result?.warnings?.length ? (
