@@ -28,6 +28,12 @@ describe('Chinese poster format detection', () => {
     expect(extractBrief('设计一张16:9横版主视觉').dimensions).toMatchObject({ width: 1920, height: 1080 })
   })
 
+  it('scales print paper presets when the prompt specifies DPI', () => {
+    expect(extractBrief('A4海报，300DPI').dimensions).toMatchObject({ width: 2480, height: 3508 })
+    expect(extractBrief('A4横版海报，300 dpi').dimensions).toMatchObject({ width: 3508, height: 2480 })
+    expect(extractBrief('宣传海报，300dpi').dimensions).toMatchObject({ width: 2480, height: 3508 })
+  })
+
   it('keeps explicit pixel dimensions ahead of a named paper preset', () => {
     const brief = extractBrief('设计一张A4海报，画布尺寸1920×1080 px')
     expect(brief.dimensions).toMatchObject({ width: 1920, height: 1080 })
