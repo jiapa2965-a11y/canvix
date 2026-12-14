@@ -136,6 +136,7 @@ export const FONTS: FontOption[] = [
   // ── Serif — Wave 2 additions (on-demand) ──
   { family: 'Noto Serif', label: 'Noto Serif', weights: '400,700', category: 'serif' },
   { family: 'Noto Serif SC', label: '思源宋体 / Noto Serif SC', weights: '400,700,900', category: 'serif' },
+  { family: 'LXGW WenKai', label: '霞鹜文楷 / LXGW WenKai', weights: '400', category: 'serif' },
   { family: 'Roboto Serif', label: 'Roboto Serif', weights: '400,700', category: 'serif' },
   { family: 'Source Serif 4', label: 'Source Serif 4', weights: '400,600,700', category: 'serif' },
   { family: 'PT Serif', label: 'PT Serif', weights: '400,700', category: 'serif' },
@@ -286,6 +287,9 @@ export const FONTS: FontOption[] = [
   { family: 'Loved by the King', label: 'Loved by the King', weights: '400', category: 'display' },
   { family: 'Lovers Quarrel', label: 'Lovers Quarrel', weights: '400', category: 'display' },
   { family: 'Ma Shan Zheng', label: 'Ma Shan Zheng', weights: '400', category: 'display' },
+  { family: 'ZCOOL XiaoWei', label: '站酷小薇体 / ZCOOL XiaoWei', weights: '400', category: 'display' },
+  { family: 'ZCOOL QingKe HuangYou', label: '站酷庆科黄油体 / ZCOOL QingKe HuangYou', weights: '400', category: 'display' },
+  { family: 'ZCOOL KuaiLe', label: '站酷快乐体 / ZCOOL KuaiLe', weights: '400', category: 'display' },
   { family: 'Major Mono Display', label: 'Major Mono Display', weights: '400', category: 'display' },
   { family: 'Metal Mania', label: 'Metal Mania', weights: '400', category: 'display' },
   { family: 'Miltonian', label: 'Miltonian', weights: '400', category: 'display' },
