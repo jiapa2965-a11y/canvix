@@ -130,22 +130,13 @@ async function fetchOutlineFont(
 }
 
 function setPathStyle(path: SVGPathElement, style: CSSStyleDeclaration): void {
-  const attributes: Array<[string, string]> = [
-    ['fill', style.fill],
-    ['fill-opacity', style.fillOpacity],
-    ['fill-rule', style.fillRule],
-    ['stroke', style.stroke],
-    ['stroke-width', style.strokeWidth],
-    ['stroke-opacity', style.strokeOpacity],
-    ['stroke-linecap', style.strokeLinecap],
-    ['stroke-linejoin', style.strokeLinejoin],
-    ['stroke-dasharray', style.strokeDasharray],
-    ['paint-order', style.paintOrder],
-    ['opacity', style.opacity],
-    ['visibility', style.visibility],
-    ['display', style.display],
+  const properties = [
+    'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width',
+    'stroke-opacity', 'stroke-linecap', 'stroke-linejoin',
+    'stroke-dasharray', 'paint-order', 'opacity', 'visibility', 'display',
   ]
-  for (const [name, value] of attributes) {
+  for (const name of properties) {
+    const value = style.getPropertyValue(name)
     if (value && value !== 'none' && value !== 'normal') path.setAttribute(name, value)
   }
 }
@@ -305,4 +296,19 @@ export async function outlineSvgText(svg: string): Promise<{ svg: string; conver
   } finally {
     host.remove()
   }
+}
+
+
+import type { PageData } from './types'
+import { exportDesignToSVGs } from './svg-export'
+
+/** Serialize pages and convert every supported text glyph to vector paths. */
+export async function exportDesignToOutlinedSVGs(
+  pages: PageData[],
+  designWidth: number,
+  designHeight: number,
+): Promise<string[]> {
+  const editable = exportDesignToSVGs(pages, designWidth, designHeight)
+  const outlined = await Promise.all(editable.map((svg) => outlineSvgText(svg)))
+  return outlined.map((result) => result.svg)
 }
