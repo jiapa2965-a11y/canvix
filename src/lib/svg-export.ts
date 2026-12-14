@@ -169,12 +169,30 @@ function wrapText(text: string, fontFamily: string, fontSize: number, bold: bool
     let line = ''
     for (const word of words) {
       const test = line ? `${line} ${word}` : word
-      if (measureText(test, fontFamily, fontSize, bold) > maxWidth && line) {
-        lines.push(line)
-        line = word
-      } else {
+      if (measureText(test, fontFamily, fontSize, bold) <= maxWidth) {
         line = test
+        continue
       }
+
+      if (line) {
+        lines.push(line)
+        line = ''
+      }
+
+      // Chinese and other space-free scripts arrive as one long token.
+      // Break over-wide tokens by Unicode code point, matching the editor's
+      // shared rich-text layout instead of exporting one overflowing line.
+      let chunk = ''
+      for (const glyph of word) {
+        const candidate = chunk + glyph
+        if (chunk && measureText(candidate, fontFamily, fontSize, bold) > maxWidth) {
+          lines.push(chunk)
+          chunk = glyph
+        } else {
+          chunk = candidate
+        }
+      }
+      line = chunk
     }
     if (line) lines.push(line)
   }
