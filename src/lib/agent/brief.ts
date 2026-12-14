@@ -82,6 +82,9 @@ export const FORMAT_PRESETS: Record<string, { width: number; height: number; lab
   poster: { width: 1240, height: 1754, label: 'Poster A4 @150dpi (1240×1754)' },
   flyer: { width: 1240, height: 1754, label: 'Flyer A4 (1240×1754)' },
   'a4': { width: 1240, height: 1754, label: 'A4 @150dpi (1240×1754)' },
+  'a4-landscape': { width: 1754, height: 1240, label: 'A4 landscape (1754×1240)' },
+  'a3': { width: 1754, height: 2480, label: 'A3 @150dpi (1754×2480)' },
+  'a3-landscape': { width: 2480, height: 1754, label: 'A3 landscape (2480×1754)' },
   'youtube-thumbnail': { width: 1280, height: 720, label: 'YouTube thumbnail (1280×720)' },
   thumbnail: { width: 1280, height: 720, label: 'Thumbnail (1280×720)' },
   'linkedin-post': { width: 1200, height: 1200, label: 'LinkedIn post (1200×1200)' },
@@ -97,20 +100,28 @@ export const FORMAT_PRESETS: Record<string, { width: number; height: number; lab
 }
 
 const FORMAT_HINTS: [RegExp, string][] = [
-  // order matters: story/reel before the generic instagram hint
-  [/\b(?:instagram\s*)?(?:story|reel)\b/, 'story'],
-  [/\byoutube\b.*\bthumbnail\b|\bthumbnail\b/, 'youtube-thumbnail'],
-  [/\bposter\b/, 'poster'],
-  [/\bflyer\b/, 'flyer'],
-  [/\bmenu\b/, 'menu'],
-  [/\blogo\b/, 'logo'],
-  [/\b(business\s*card)\b/, 'business-card'],
+  // Paper sizes and orientation come first so a generic poster/story
+  // hint cannot override an explicit print format.
+  [/\bA4\b[^.。;；]*(?:横版|横向|landscape)|(?:横版|横向|landscape)[^.。;；]*\bA4\b/i, 'a4-landscape'],
+  [/\bA3\b[^.。;；]*(?:横版|横向|landscape)|(?:横版|横向|landscape)[^.。;；]*\bA3\b/i, 'a3-landscape'],
+  [/\bA4\b|A4纸/i, 'a4'],
+  [/\bA3\b|A3纸/i, 'a3'],
+  [/\b(?:16\s*:\s*9|16比9|宽屏|横版|横向)\b/i, 'presentation'],
+  // order matters: story/reel before generic social formats
+  [/\b(?:instagram\s*)?(?:story|reel)\b|竖版|竖向|竖屏|竖幅/i, 'story'],
+  [/\b(?:1\s*:\s*1|方形|正方形)\b/i, 'instagram-square'],
+  [/\byoutube\b.*\bthumbnail\b|\bthumbnail\b|视频封面/i, 'youtube-thumbnail'],
+  [/\bposter\b|海报|宣传海报/i, 'poster'],
+  [/\bflyer\b|宣传单|折页/i, 'flyer'],
+  [/\bmenu\b|菜单/i, 'menu'],
+  [/\blogo\b|标志|标识/i, 'logo'],
+  [/\b(business\s*card)\b|名片/i, 'business-card'],
   [/\b(linkedin|fb|facebook)\b.*\b(banner|cover|header)\b/, 'linkedin-banner'],
   [/\bfacebook\b.*\bcover\b|\bfb\s*cover\b/, 'facebook-cover'],
   [/\b(twitter|x)\b.*\bheader\b/, 'twitter-header'],
-  [/\b(presentation|slide|deck|pitch)\b/, 'presentation'],
-  [/\binstagram\b/, 'instagram-post'],
-  [/\bbanner\b/, 'linkedin-banner'],
+  [/\b(presentation|slide|deck|pitch|ppt)\b|演示文稿|幻灯片|会议主视觉/i, 'presentation'],
+  [/\binstagram\b|小红书|笔记封面/i, 'instagram-portrait'],
+  [/\bbanner\b|横幅/i, 'linkedin-banner'],
 ]
 
 const DIMENSIONS_RE = /(\d{3,5})\s*[x×by]\s*(\d{3,5})/
