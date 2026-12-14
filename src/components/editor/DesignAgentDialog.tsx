@@ -79,9 +79,17 @@ export function DesignAgentDialog({
     : sizeMode === 'custom'
       ? Number(customHeight)
       : selectedPreset?.height ?? height
-  const sizeValid = Number.isInteger(targetWidth) && Number.isInteger(targetHeight)
-    && targetWidth >= 200 && targetHeight >= 200
-    && targetWidth <= 8000 && targetHeight <= 8000
+  const pixelSizeMatch = prompt.match(/(\d{3,5})\s*[x×]\s*(\d{3,5})/i)
+  const dpiMatch = prompt.match(/\b(\d{2,4})\s*dpi\b/i)
+  const dpiScale = dpiMatch ? Math.min(4, Math.max(0.48, Number(dpiMatch[1]) / 150)) : 1
+  const validationWidth = pixelSizeMatch ? Number(pixelSizeMatch[1]) : Math.round(targetWidth * dpiScale)
+  const validationHeight = pixelSizeMatch ? Number(pixelSizeMatch[2]) : Math.round(targetHeight * dpiScale)
+  const hasNamedSize = /\bA[34]\b|\b16\s*:\s*9\b|\b1\s*:\s*1\b|竖版|竖向|竖屏|竖幅|横版|横向|宽屏|正方形|方形/i.test(prompt)
+  const sizeValid = hasNamedSize || (
+    Number.isInteger(validationWidth) && Number.isInteger(validationHeight)
+    && validationWidth >= 200 && validationHeight >= 200
+    && validationWidth <= 10000 && validationHeight <= 10000
+  )
 
   const resultWidth = Number(result?.report?.spec?.format?.width) || width
   const resultHeight = Number(result?.report?.spec?.format?.height) || height
@@ -93,7 +101,11 @@ export function DesignAgentDialog({
     const hasPixelDimensions = /\d{3,5}\s*[x×]\s*\d{3,5}/i.test(trimmed)
     const hasNamedSize = /\bA[34]\b|\b16\s*:\s*9\b|\b1\s*:\s*1\b|竖版|竖向|竖屏|竖幅|横版|横向|宽屏|正方形|方形/i.test(trimmed)
     if (!trimmed || hasPixelDimensions || hasNamedSize) return trimmed
-    return trimmed + '\n画布尺寸：' + targetWidth + '×' + targetHeight + ' px。请严格按照该尺寸生成。'
+    const dpiMatch = trimmed.match(/\b(\d{2,4})\s*dpi\b/i)
+    const dpiScale = dpiMatch ? Math.min(4, Math.max(0.48, Number(dpiMatch[1]) / 150)) : 1
+    const outputWidth = Math.round(targetWidth * dpiScale)
+    const outputHeight = Math.round(targetHeight * dpiScale)
+    return trimmed + '\n画布尺寸：' + outputWidth + '×' + outputHeight + ' px。请严格按照该尺寸生成。'
   }, [prompt, targetWidth, targetHeight])
 
   useEffect(() => {
