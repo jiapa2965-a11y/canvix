@@ -33,6 +33,10 @@ The glyph parser supports TrueType glyf outlines, simple contours, composite gly
 
 ### Reliable Chinese font setup
 
+The font catalog includes **Noto Sans SC**, **Noto Serif SC**, **LXGW WenKai**, **ZCOOL XiaoWei**, **ZCOOL QingKe HuangYou** and **ZCOOL KuaiLe**, alongside the existing Chinese handwriting families. The AI design generator detects CJK copy and chooses Noto Sans SC / Noto Serif SC automatically. The general AI plan normalizer also replaces Latin-only font selections when the text contains CJK characters.
+
+For a Netlify-hosted deployment, start with these catalog families. They load on demand through Google Fonts, and the SVG outline route requests a character-specific TrueType subset. The browser and server must be able to reach Google Fonts for font loading and outlining. If the deployment needs offline font access or Google Fonts is unreachable, register full-coverage local TrueType files as described below.
+
 Google Fonts can return text-specific subsets. For the most reliable Chinese print workflow, register a full-coverage TrueType font on the Canvix server:
 
 ```json
