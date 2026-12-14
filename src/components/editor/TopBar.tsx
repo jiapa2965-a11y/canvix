@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Home, MessageCircle, Play, Presentation, Share2, ChevronDown, Undo2, Redo2, Download, Cloud, Check, Loader2, Ruler, History, Languages, Wand2, Zap, MousePointer2, Brush, Eye, BookMarked } from 'lucide-react'
+import { Home, MessageCircle, Play, Presentation, Share2, ChevronDown, Undo2, Redo2, Download, Cloud, Check, Loader2, Ruler, History, Languages, Wand2, Sparkles, Zap, MousePointer2, Brush, Eye, BookMarked } from 'lucide-react'
 import { Github } from '@/components/icons/BrandIcons'
 import { useAppStore } from '@/store/app-store'
 import { useEditorStore } from '@/store/editor-store'
@@ -16,6 +16,7 @@ import { VersionHistoryDialog } from './VersionHistoryDialog'
 import { SaveAsTemplateDialog } from './SaveAsTemplateDialog'
 import { TranslateDialog } from './TranslateDialog'
 import { MagicLayersDialog } from './MagicLayersDialog'
+import { DesignAgentDialog } from './DesignAgentDialog'
 import { PresenceAvatars } from './PresenceAvatars'
 import { useCommentsStore } from '@/lib/comments-store'
 import { markAllCommentsRead } from '@/hooks/use-comments'
@@ -59,6 +60,7 @@ export function TopBar({ onSave, onShortcuts }: { onSave: () => Promise<void>; o
   const [translateOpen, setTranslateOpen] = useState(false)
   const [saveTplOpen, setSaveTplOpen] = useState(false)
   const [magicLayersOpen, setMagicLayersOpen] = useState(false)
+  const [designAgentOpen, setDesignAgentOpen] = useState(false)
 
   const item = 'h-10 px-3 rounded-xl text-white/95 hover:bg-white/15 transition-colors text-sm font-semibold flex items-center gap-1.5 select-none'
 
@@ -127,6 +129,9 @@ export function TopBar({ onSave, onShortcuts }: { onSave: () => Promise<void>; o
           <DropdownMenuItem className="gap-2" onClick={() => setMagicLayersOpen(true)}>
             <Wand2 size={15} /> Magic Layers — edit a flat design
           </DropdownMenuItem>
+          <DropdownMenuItem className="gap-2" onClick={() => setDesignAgentOpen(true)}>
+            <Sparkles size={15} /> AI design from prompt…
+          </DropdownMenuItem>
           <DropdownMenuItem className="gap-2" onClick={() => setTranslateOpen(true)}>
             <Languages size={15} /> Translate design…
           </DropdownMenuItem>
@@ -160,6 +165,9 @@ export function TopBar({ onSave, onShortcuts }: { onSave: () => Promise<void>; o
       {/* Magic Layers */}
       <button className={cn(item, 'hidden sm:flex')} onClick={() => setMagicLayersOpen(true)} aria-label="Magic Layers">
         <Wand2 size={13} className="text-white/80" /> Magic Layers
+      </button>
+      <button className={cn(item, 'hidden sm:flex')} onClick={() => setDesignAgentOpen(true)} aria-label="AI design from prompt" title="Generate an editable design from a prompt">
+        <Sparkles size={13} className="text-white/80" /> AI 设计
       </button>
 
       {/* Magic Resize */}
@@ -256,6 +264,7 @@ export function TopBar({ onSave, onShortcuts }: { onSave: () => Promise<void>; o
       <SaveAsTemplateDialog open={saveTplOpen} onOpenChange={setSaveTplOpen} />
       <TranslateDialog open={translateOpen} onOpenChange={setTranslateOpen} />
       <MagicLayersDialog open={magicLayersOpen} onOpenChange={setMagicLayersOpen} />
+      <DesignAgentDialog open={designAgentOpen} onOpenChange={setDesignAgentOpen} />
     </header>
   )
 }
