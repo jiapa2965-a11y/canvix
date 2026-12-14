@@ -253,7 +253,7 @@ export function DesignAgentDialog({
                   className="w-full resize-y rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-3 text-sm leading-6 text-white outline-none placeholder:text-white/30 focus:border-[#02C0CC]/60"
                 />
                 <div className="mt-1 flex justify-between text-[11px] text-white/35">
-                  <span>建议写明主标题、必须原样出现的文字、配色和风格。</span>
+                  <span>建议写明主标题、必须原样出现的文字（请用中文引号标出）、配色和风格。</span>
                   <span>{prompt.length}/2000</span>
                 </div>
               </div>
@@ -364,6 +364,7 @@ export function DesignAgentDialog({
                         <div
                           className="mx-auto max-h-[420px] [&_svg]:block [&_svg]:h-auto [&_svg]:max-h-[404px] [&_svg]:w-full"
                           dangerouslySetInnerHTML={{ __html: svg }}
+                          role="img"
                           aria-label={'AI 生成设计第 ' + (index + 1) + ' 页预览'}
                         />
                       ) : (
